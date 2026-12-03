@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ALL TIME PRODUCTION | Pro AV System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #070a11;
+      --bg-panel: #0e1422;
+      --bg-card: #131b2e;
+      --bg-card-hover: #18233c;
+      --border-subtle: rgba(148, 163, 184, 0.12);
+      --accent-cyan: #38bdf8;
+      --accent-amber: #f59e0b;
+      --accent-emerald: #10b981;
+      --text-primary: #f8fafc;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { font-size: 15px; scroll-behavior: smooth; }
+    body {
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.06) 0%, transparent 45%),
+        radial-gradient(circle at 85% 100%, rgba(245, 158, 11, 0.04) 0%, transparent 45%);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+    }
+
+    .font-display { font-family: 'Space Grotesk', 'IBM Plex Sans Thai', sans-serif; }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.2); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.4); }
+
+    .sidebar {
+      width: 300px;
+      height: 100vh;
+      position: fixed;
+      top: 0; left: 0;
+      background: rgba(14, 20, 34, 0.92);
+      backdrop-filter: blur(20px);
+      border-right: 1px solid var(--border-subtle);
+      z-index: 50;
+      transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .main-content {
+      margin-left: 300px;
+      min-height: 100vh;
+      transition: margin-left 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @media (max-width: 1024px) {
+      .sidebar { transform: translateX(-100%); width: 285px; box-shadow: 20px 0 50px rgba(0, 0, 0, 0.7); }
+      .sidebar.active { transform: translateX(0); }
+      .main-content { margin-left: 0; padding-top: 76px !important; }
+      .mobile-header { display: flex !important; }
+    }
+
+    .mobile-header {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 62px;
+      background: rgba(14, 20, 34, 0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+      z-index: 45;
+      padding: 0 18px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 49;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .sidebar-overlay.active { display: block; opacity: 1; }
+
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .accordion-inner { overflow: hidden; }
+    .accordion-content.active { grid-template-rows: 1fr; }
+
+    #product-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    @media (min-width: 768px) {
+      #product-grid { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    }
+    @media (min-width: 1360px) {
+      #product-grid { grid-template-columns: repeat(4, 1fr); gap: 22px; }
+    }
+
+    @keyframes cardEntrance {
+      from { opacity: 0; transform: translateY(16px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .product-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease, box-shadow 0.28s ease, background-color 0.28s ease;
+      animation: cardEntrance 0.45s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+
+    .product-card:hover {
+      transform: translateY(-4px);
+      background: var(--bg-card-hover);
+      border-color: rgba(56, 189, 248, 0.38);
+      box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.6), 0 0 20px rgba(56, 189, 248, 0.08);
+    }
+
+    .product-img-box {
+      aspect-ratio: 1/1;
+      background: #090d16;
+      border-radius: 13px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      position: relative;
+    }
+
+    .product-img-box::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, transparent 55%, rgba(7, 10, 17, 0.45) 100%);
+      pointer-events: none;
+    }
+
+    .product-card img {
+      width: 82%;
+      height: 82%;
+      object-fit: contain;
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      filter: drop-shadow(0 8px 14px rgba(0,0,0,0.45));
+    }
+
+    .product-card:hover img { transform: scale(1.08); }
+
+    .btn-add {
+      position: relative;
+      overflow: hidden;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent-cyan);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .btn-add:hover {
+      background: var(--accent-cyan);
+      color: #070a11;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.4);
+    }
+    .btn-add:active { transform: scale(0.9); }
+    .btn-add.success {
+      background: var(--accent-emerald) !important;
+      border-color: var(--accent-emerald) !important;
+      color: #052e16 !important;
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.45);
+    }
+    .check-anim {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .btn-add.success .check-anim { transform: translateY(0); }
+    .btn-add.success .plus-icon { transform: translateY(-100%); opacity: 0; }
+    .plus-icon { transition: all 0.25s ease; }
+
+    .input-custom {
+      width: 100%;
+      background: #090d16;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 12px;
+      padding: 12px 15px;
+      font-size: 14.5px;
+      color: #f8fafc;
+      transition: all 0.2s ease;
+      outline: none;
+    }
+    .input-custom::placeholder { color: #475569; }
+    .input-custom:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+      background: #0b101b;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.8);
+      cursor: pointer;
+    }
+
+    .view-section { display: none; }
+    .view-section.active {
+      display: block;
+      animation: viewReveal 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes viewReveal {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .skeleton {
+      background: linear-gradient(90deg, #131b2e 25%, #1c2742 50%, #131b2e 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite linear;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    #loading {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 10, 17, 0.85);
+      backdrop-filter: blur(10px);
+      display: none;
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+    .equalizer {
+      display: flex;
+      align-items: flex-end;
+      gap: 5px;
+      height: 36px;
+    }
+    .eq-bar {
+      width: 5px;
+      background: var(--accent-cyan);
+      border-radius: 99px;
+      animation: eqBounce 0.9s ease-in-out infinite alternate;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.15s; background: #60a5fa; }
+    .eq-bar:nth-child(3) { animation-delay: 0.3s; background: var(--accent-amber); }
+    .eq-bar:nth-child(4) { animation-delay: 0.45s; background: var(--accent-emerald); }
+    @keyframes eqBounce {
+      0% { height: 8px; opacity: 0.5; }
+      100% { height: 36px; opacity: 1; }
+    }
+
+    #success-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 10, 17, 0.88);
+      backdrop-filter: blur(12px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .checkmark-circle {
+      stroke-dasharray: 166;
+      stroke-dashoffset: 166;
+      stroke-width: 3;
+      stroke: var(--accent-emerald);
+      fill: none;
+      animation: strokeAnim 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+    }
+    .checkmark-check {
+      transform-origin: 50% 50%;
+      stroke-dasharray: 48;
+      stroke-dashoffset: 48;
+      stroke-width: 3.5;
+      stroke: var(--accent-emerald);
+      fill: none;
+      animation: strokeAnim 0.35s cubic-bezier(0.65, 0, 0.45, 1) 0.45s forwards;
+    }
+    @keyframes strokeAnim {
+      100% { stroke-dashoffset: 0; }
+    }
+
+    #toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 1100;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .toast-item {
+      background: #131b2e;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #f8fafc;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: toastSlide 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translateX(24px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    #history-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.78);
+      backdrop-filter: blur(6px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    @keyframes badgePop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.3); }
+      100% { transform: scale(1); }
+    }
+    .badge-pop { animation: badgePop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  </style>
+</head>
+<body>
+
+  <div id="toast-container"></div>
+
+  <div id="success-modal">
+    <div class="bg-[#111827] border border-slate-800 rounded-3xl p-8 md:p-10 max-w-sm w-full text-center shadow-2xl">
+      <div class="w-20 h-20 mx-auto mb-5 rounded-full bg-emerald-500/10 flex items-center justify-center">
+        <svg class="w-14 h-14" viewBox="0 0 52 52">
+          <circle class="checkmark-circle" cx="26" cy="26" r="24"/>
+          <path class="checkmark-check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+        </svg>
+      </div>
+      <h2 class="font-display text-2xl font-bold text-white tracking-tight">OPERATION COMPLETE</h2>
+      <p id="success-msg" class="text-slate-400 text-sm mt-2">บันทึกข้อมูลและอัปเดตระบบเรียบร้อยแล้ว</p>
+      <button onclick="closeSuccess()" class="mt-7 w-full py-3.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded-xl font-bold text-sm uppercase tracking-wider transition-all active:scale-95">
+        Done
+      </button>
+    </div>
+  </div>
+
+  <div id="loading">
+    <div class="equalizer">
+      <div class="eq-bar"></div>
+      <div class="eq-bar"></div>
+      <div class="eq-bar"></div>
+      <div class="eq-bar"></div>
+    </div>
+    <p id="loading-text" class="mt-4 font-mono-tech text-xs uppercase tracking-[0.2em] text-sky-400">SYNCING DATABASE...</p>
+  </div>
+
+  <header class="mobile-header">
+    <div class="flex items-center gap-3">
+      <button onclick="toggleSidebar()" class="w-10 h-10 bg-slate-800/80 border border-slate-700/60 rounded-xl flex items-center justify-center text-slate-200 active:scale-95 transition">
+        <i class="fas fa-bars"></i>
+      </button>
+      <div>
+        <span class="font-display font-bold text-sm tracking-wide text-white block leading-none">ALL TIME</span>
+        <span class="font-mono-tech text-[10px] text-sky-400 tracking-widest">PRODUCTION OS</span>
+      </div>
+    </div>
+    <button onclick="showCart()" class="relative px-3.5 py-2 bg-sky-500/15 border border-sky-400/30 rounded-xl text-sky-400 flex items-center gap-2 text-xs font-bold">
+      <i class="fas fa-file-invoice"></i>
+      <span id="mobile-cart-count" class="font-mono-tech">0</span>
+    </button>
+  </header>
+
+  <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+  <aside id="sidebar-main" class="sidebar p-6 flex flex-col">
+    <div class="mb-6 flex items-center justify-between">
+      <div class="flex items-center gap-3.5 cursor-pointer" onclick="showAllProducts()">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+          <i class="fas fa-sliders text-slate-950 text-lg"></i>
+        </div>
+        <div>
+          <h1 class="font-display text-lg font-bold tracking-tight text-white leading-none">ALL TIME</h1>
+          <div class="flex items-center gap-1.5 mt-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="font-mono-tech text-[10px] text-slate-400 uppercase tracking-widest">PRO AV SYSTEM</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="relative mb-5">
+      <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+      <input type="text" id="searchInput" onkeyup="searchProducts()" placeholder="ค้นหาอุปกรณ์, รุ่น, หมวดหมู่..." class="input-custom pl-10 py-2.5 text-sm">
+    </div>
+
+    <button onclick="showAllProducts(); if(window.innerWidth < 1024) toggleSidebar();" class="w-full mb-3 px-4 py-2.5 rounded-xl bg-slate-800/50 hover:bg-slate-800 border border-slate-700/50 flex items-center justify-between text-xs font-semibold text-slate-200 transition">
+      <span class="flex items-center gap-2.5"><i class="fas fa-border-all text-sky-400"></i> อุปกรณ์ทั้งหมด (All Gear)</span>
+      <span id="total-gear-badge" class="font-mono-tech text-[11px] text-slate-400">0</span>
+    </button>
+
+    <nav id="menu-container" class="flex-1 space-y-1.5 overflow-y-auto pr-1"></nav>
+
+    <div class="pt-4 mt-3 border-t border-slate-800/80 space-y-2.5">
+      <button onclick="showCart(); if(window.innerWidth < 1024) toggleSidebar();" class="w-full px-4 py-3.5 bg-sky-500 hover:bg-sky-400 text-slate-950 rounded-xl font-bold flex justify-between items-center shadow-lg shadow-sky-500/20 transition-all active:scale-[0.98]">
+        <span class="text-xs tracking-wider uppercase flex items-center gap-2">
+          <i class="fas fa-file-invoice-dollar text-sm"></i> Quote Cart
+        </span>
+        <span id="cart-count" class="font-mono-tech bg-slate-950 text-sky-400 text-xs px-2.5 py-0.5 rounded-md font-bold">0</span>
+      </button>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="showInventory(); if(window.innerWidth < 1024) toggleSidebar();" class="px-3 py-3 bg-slate-800/70 hover:bg-slate-800 border border-slate-700/60 rounded-xl font-semibold flex items-center justify-center gap-2 text-slate-200 text-xs transition-all">
+          <i class="fas fa-boxes-stacked text-sky-400"></i> Stock
+        </button>
+        <button onclick="showAttendance(); if(window.innerWidth < 1024) toggleSidebar();" class="px-3 py-3 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 rounded-xl font-semibold flex items-center justify-center gap-2 text-amber-400 text-xs transition-all">
+          <i class="fas fa-clock"></i> Check-in
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content p-5 md:p-8 lg:p-10">
+
+    <section id="product-view" class="view-section active max-w-7xl mx-auto">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-800/80">
+        <div>
+          <div class="flex items-center gap-2 text-[11px] font-mono-tech text-sky-400 uppercase tracking-widest mb-1">
+            <span>WAREHOUSE CATALOG</span>
+            <span>/</span>
+            <span id="breadcrumb-sub">ALL EQUIPMENT</span>
+          </div>
+          <h2 id="view-title" class="font-display text-2xl md:text-3xl font-bold text-white tracking-tight">All Equipment</h2>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="item-counter" class="font-mono-tech text-xs px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400">0 ITEMS</span>
+        </div>
+      </div>
+
+      <div id="product-grid"></div>
+    </section>
+
+    <section id="cart-view" class="view-section max-w-4xl mx-auto">
+      <div class="bg-[#0e1422] border border-slate-800/90 p-6 md:p-10 rounded-3xl shadow-2xl">
+        <div class="flex flex-wrap justify-between items-center gap-4 mb-8 pb-5 border-b border-slate-800">
+          <div>
+            <span class="font-mono-tech text-[11px] text-sky-400 uppercase tracking-widest">DOCUMENT GENERATOR</span>
+            <h2 class="font-display text-2xl md:text-3xl font-bold text-white tracking-tight mt-0.5">Quotation Builder</h2>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <button onclick="showAllProducts()" class="px-4 py-2.5 bg-slate-800/80 hover:bg-slate-800 text-slate-300 rounded-xl text-xs font-semibold transition">
+              <i class="fas fa-plus mr-1.5"></i>เพิ่มอุปกรณ์
+            </button>
+            <button onclick="openHistoryModal()" class="px-4 py-2.5 bg-sky-500/15 hover:bg-sky-500 hover:text-slate-950 border border-sky-500/30 text-sky-400 rounded-xl text-xs font-bold uppercase tracking-wider transition-all">
+              <i class="fas fa-history mr-1.5"></i>Load History
+            </button>
+          </div>
+        </div>
+
+        <div id="cart-list" class="space-y-3 mb-8"></div>
+
+        <div class="space-y-6">
+          <div>
+            <label class="font-mono-tech text-xs font-bold text-slate-400 uppercase mb-3 block tracking-wider">1. Production Entity</label>
+            <div class="grid grid-cols-3 gap-3">
+              <label class="flex items-center justify-center p-3.5 bg-[#090d16] rounded-xl border border-slate-800 cursor-pointer transition-all has-[:checked]:border-sky-400 has-[:checked]:bg-sky-500/10 has-[:checked]:text-sky-400 text-slate-400">
+                <input type="radio" name="companyTarget" value="alltime" checked class="hidden">
+                <span class="font-display text-xs md:text-sm font-bold tracking-wider">ALL TIME</span>
+              </label>
+              <label class="flex items-center justify-center p-3.5 bg-[#090d16] rounded-xl border border-slate-800 cursor-pointer transition-all has-[:checked]:border-sky-400 has-[:checked]:bg-sky-500/10 has-[:checked]:text-sky-400 text-slate-400">
+                <input type="radio" name="companyTarget" value="unbox" class="hidden">
+                <span class="font-display text-xs md:text-sm font-bold tracking-wider">UNBOX</span>
+              </label>
+              <label class="flex items-center justify-center p-3.5 bg-[#090d16] rounded-xl border border-slate-800 cursor-pointer transition-all has-[:checked]:border-sky-400 has-[:checked]:bg-sky-500/10 has-[:checked]:text-sky-400 text-slate-400">
+                <input type="radio" name="companyTarget" value="unboxplus" class="hidden">
+                <span class="font-display text-xs md:text-sm font-bold tracking-wider">UNBOX PLUS</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-5 bg-sky-950/20 rounded-2xl border border-sky-500/20">
+            <div>
+              <label class="font-mono-tech text-[11px] font-bold text-sky-400 uppercase mb-2 block tracking-wider">Operator Name *</label>
+              <input type="text" id="in-operator-quote" placeholder="ชื่อผู้ทำใบเสนอราคา" class="input-custom">
+            </div>
+            <div>
+              <label class="font-mono-tech text-[11px] font-bold text-sky-400 uppercase mb-2 block tracking-wider">Pricing Mode</label>
+              <div class="grid grid-cols-2 gap-2.5">
+                <label class="flex items-center justify-center gap-2 p-3 bg-[#090d16] rounded-xl border border-slate-800 cursor-pointer has-[:checked]:border-sky-400 has-[:checked]:text-white text-slate-400 text-xs font-semibold">
+                  <input type="radio" name="quoteType" value="normal" checked class="hidden">
+                  <i class="fas fa-tag text-sky-400"></i> แสดงราคา
+                </label>
+                <label class="flex items-center justify-center gap-2 p-3 bg-[#090d16] rounded-xl border border-slate-800 cursor-pointer has-[:checked]:border-sky-400 has-[:checked]:text-white text-slate-400 text-xs font-semibold">
+                  <input type="radio" name="quoteType" value="no-price" class="hidden">
+                  <i class="fas fa-eye-slash text-slate-400"></i> ไม่แสดงราคา
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="font-mono-tech text-[11px] text-slate-400 mb-1.5 block uppercase">Ref No. (เลขที่เอกสาร)</label>
+              <input type="text" id="in-no" placeholder="QT-2026-XXXX" class="input-custom font-mono-tech">
+            </div>
+            <div>
+              <label class="font-mono-tech text-[11px] text-slate-400 mb-1.5 block uppercase">Document Date</label>
+              <input type="date" id="in-doc-date" class="input-custom font-mono-tech">
+            </div>
+          </div>
+
+          <div class="space-y-4 pt-2">
+            <label class="font-mono-tech text-xs font-bold text-slate-400 uppercase block tracking-wider">2. Client Information</label>
+            <input type="text" id="in-client" placeholder="Customer Name (ชื่อลูกค้า / ผู้ติดต่อ)" class="input-custom">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <input type="text" id="in-company" placeholder="Company Name (ชื่อบริษัท)" class="input-custom">
+              <input type="text" id="in-tax-id" placeholder="Tax ID (เลขประจำตัวผู้เสียภาษี)" class="input-custom font-mono-tech">
+            </div>
+            <textarea id="in-address" placeholder="Address (ที่อยู่สำหรับออกเอกสาร)" rows="2" class="input-custom"></textarea>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <input type="email" id="in-email" placeholder="Email Address" class="input-custom">
+              <input type="text" id="in-phone" placeholder="Phone Number" class="input-custom font-mono-tech">
+            </div>
+          </div>
+
+          <div class="p-5 bg-[#090d16] rounded-2xl border border-slate-800/90 space-y-4">
+            <div class="flex items-center justify-between">
+              <label class="font-mono-tech text-xs font-bold text-slate-400 uppercase tracking-wider">3. Event Schedule & Venue</label>
+              <span id="calc-days-badge" class="font-mono-tech text-xs px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">1 DAY</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="font-mono-tech text-[11px] text-slate-500 mb-1.5 block uppercase">Installation Date (วันติดตั้ง)</label>
+                <input type="date" id="in-install-date" onchange="calculateRentalDays()" class="input-custom font-mono-tech">
+              </div>
+              <div>
+                <label class="font-mono-tech text-[11px] text-slate-500 mb-1.5 block uppercase">Event Date (วันงาน)</label>
+                <input type="date" id="in-event-date" onchange="calculateRentalDays()" class="input-custom font-mono-tech">
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <input type="text" id="in-venue" placeholder="Venue (สถานที่จัดงาน)" class="input-custom">
+              <input type="text" id="in-event-name" placeholder="Event Name (ชื่องาน)" class="input-custom">
+            </div>
+          </div>
+
+          <div class="pt-6 border-t border-slate-800 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+            <div class="flex-1 p-4 bg-rose-950/20 border border-rose-500/25 rounded-2xl flex items-center justify-between">
+              <div>
+                <label class="font-mono-tech text-[11px] text-rose-400 uppercase block font-bold">Discount (THB)</label>
+                <span class="text-[11px] text-slate-500">ส่วนลดท้ายบิลก่อน VAT</span>
+              </div>
+              <input type="number" id="in-discount" class="w-36 bg-transparent font-mono-tech font-bold text-2xl text-rose-400 text-right outline-none" value="0">
+            </div>
+            <button onclick="handleOrderSubmission()" class="px-8 py-5 bg-gradient-to-r from-sky-400 to-blue-500 hover:from-sky-300 hover:to-blue-400 text-slate-950 rounded-2xl font-display font-bold text-base uppercase tracking-wider shadow-lg shadow-sky-500/20 active:scale-95 transition-all flex items-center justify-center gap-3">
+              <i class="fas fa-file-pdf text-lg"></i> Generate PDF
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="attendance-view" class="view-section max-w-xl mx-auto">
+      <div class="bg-[#0e1422] border border-slate-800/90 p-6 md:p-10 rounded-3xl shadow-2xl">
+        <div class="mb-8 pb-4 border-b border-slate-800 flex items-center justify-between">
+          <div>
+            <span class="font-mono-tech text-[11px] text-amber-400 uppercase tracking-widest">CREW TIME LOG</span>
+            <h2 class="font-display text-2xl md:text-3xl font-bold text-white tracking-tight mt-0.5">Attendance</h2>
+          </div>
+          <div id="live-clock" class="font-mono-tech text-lg font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-3.5 py-1.5 rounded-xl">00:00:00</div>
+        </div>
+
+        <div class="space-y-5">
+          <div>
+            <label class="font-mono-tech text-[11px] text-slate-400 uppercase mb-1.5 block font-bold">Crew / Employee Name *</label>
+            <input type="text" id="att-name" placeholder="ระบุชื่อพนักงาน / ทีมงาน" class="input-custom">
+          </div>
+          <div>
+            <label class="font-mono-tech text-[11px] text-slate-400 uppercase mb-1.5 block font-bold">Job / Event Name *</label>
+            <input type="text" id="att-job" placeholder="ระบุชื่องาน หรือ โกดัง" class="input-custom">
+          </div>
+          <div>
+            <label class="font-mono-tech text-[11px] text-slate-400 uppercase mb-1.5 block font-bold">Status Action</label>
+            <select id="att-type" class="input-custom font-bold text-amber-400">
+              <option value="CHECK-IN">🟢 CHECK-IN (เข้างาน)</option>
+              <option value="CHECK-OUT">🔴 CHECK-OUT (เลิกงาน)</option>
+            </select>
+          </div>
+
+          <div class="p-6 bg-[#090d16] rounded-2xl border border-dashed border-slate-700 text-center">
+            <input type="file" id="att-photo" accept="image/*" capture="camera" class="hidden" onchange="previewPhoto(this)">
+            <button onclick="document.getElementById('att-photo').click()" class="w-full py-3.5 bg-slate-800 hover:bg-slate-700 border border-slate-600/50 rounded-xl text-xs font-bold uppercase tracking-wider text-white transition flex items-center justify-center gap-2">
+              <i class="fas fa-camera text-amber-400"></i> Capture Site Photo
+            </button>
+            <img id="photo-preview" class="mt-5 rounded-xl hidden max-h-64 mx-auto border-2 border-slate-700 shadow-xl">
+          </div>
+
+          <div id="att-location" class="font-mono-tech text-[11px] text-slate-400 text-center py-2.5 px-4 bg-[#090d16] border border-slate-800 rounded-xl">
+            <i class="fas fa-location-crosshairs text-amber-400 mr-1.5"></i> GPS: Acquiring signal...
+          </div>
+
+          <button onclick="submitAttendance()" class="w-full py-4 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-2xl font-display font-bold text-base uppercase tracking-wider shadow-lg shadow-amber-500/20 active:scale-95 transition-all">
+            Confirm Time Log
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="inventory-view" class="view-section max-w-3xl mx-auto">
+      <div class="bg-[#0e1422] border border-slate-800/90 p-6 md:p-10 rounded-3xl shadow-2xl">
+        <div class="flex flex-wrap justify-between items-center gap-4 mb-8 pb-5 border-b border-slate-800">
+          <div>
+            <span class="font-mono-tech text-[11px] text-emerald-400 uppercase tracking-widest">WAREHOUSE DISPATCH</span>
+            <h2 class="font-display text-2xl md:text-3xl font-bold text-white tracking-tight mt-0.5">Stock Control</h2>
+          </div>
+          <button onclick="openHistoryModal()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-bold uppercase tracking-wider transition">
+            <i class="fas fa-history mr-1.5 text-sky-400"></i>Load History
+          </button>
+        </div>
+
+        <div id="inv-list" class="space-y-3 mb-8"></div>
+
+        <div class="space-y-4 p-6 bg-[#090d16] rounded-2xl border border-slate-800">
+          <div>
+            <label class="font-mono-tech text-[11px] text-slate-400 uppercase mb-1.5 block font-bold">Movement Type</label>
+            <select id="inv-type" class="input-custom font-bold text-sky-400">
+              <option value="out-event">📤 เบิกออกใช้งาน (Event Out / -Stock)</option>
+              <option value="in-return">📥 รับคืนเข้าโกดัง (Return In / +Stock)</option>
+              <option value="in-buy">🆕 เพิ่มสต็อกใหม่ (New Purchase / +Stock)</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <input type="text" id="inv-operator" placeholder="Operator Name (ผู้ทำรายการ) *" class="input-custom">
+            <input type="text" id="inv-event" placeholder="Job / Event Name (ชื่องาน) *" class="input-custom">
+          </div>
+          <button onclick="submitInventory()" class="w-full py-4 bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded-2xl font-display font-bold text-base uppercase tracking-wider shadow-lg shadow-emerald-500/20 active:scale-95 transition-all mt-2">
+            Commit Stock Update
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="history-modal" onclick="closeHistoryModal()">
+    <div class="bg-[#111827] border border-slate-800 w-full max-w-md rounded-3xl p-6 md:p-8 shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex justify-between items-center mb-6 pb-4 border-b border-slate-800">
+        <div>
+          <span class="font-mono-tech text-[10px] text-sky-400 uppercase tracking-widest">ARCHIVE</span>
+          <h3 class="font-display font-bold text-xl text-white">Load Past Event</h3>
+        </div>
+        <button onclick="closeHistoryModal()" class="w-9 h-9 rounded-xl bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div id="history-event-list" class="space-y-2.5 max-h-[55vh] overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
+  <script>
+    // ใส่ URL ของ Web App จาก Google Apps Script (/exec) ตรงนี้
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzwvigyyKD6bJWc15gJfTkdKYQ9CFOHDNkkfFDZxxDb5t2Lga9M8wPygTzDUEl3ZYcE/exec';
+
+    let inventory = [];
+    let inventoryWT = [];
+    let cart = [];
+    let currentCoords = "Location not available";
+
+    async function apiGet(params = {}) {
+      const url = new URL(API_URL);
+      Object.keys(params).forEach(k => url.searchParams.set(k, params[k]));
+      const res = await fetch(url.toString());
+      return await res.json();
+    }
+
+    async function apiPost(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const icon = type === 'error' ? 'fa-circle-exclamation text-rose-400' : 'fa-circle-check text-sky-400';
+      toast.className = 'toast-item';
+      toast.innerHTML = `<i class="fas ${icon}"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(20px)';
+        toast.style.transition = 'all 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function renderSkeletons() {
+      const grid = document.getElementById('product-grid');
+      grid.innerHTML = Array(8).fill(0).map(() => `
+        <div class="bg-[#131b2e] border border-slate-800/60 rounded-2xl p-3.5">
+          <div class="aspect-square rounded-xl skeleton mb-3"></div>
+          <div class="h-3 w-16 rounded skeleton mb-2"></div>
+          <div class="h-4 w-3/4 rounded skeleton mb-2"></div>
+          <div class="h-3 w-full rounded skeleton mb-4"></div>
+          <div class="flex justify-between items-center pt-2 border-t border-slate-800/60">
+            <div class="h-5 w-16 rounded skeleton"></div>
+            <div class="h-9 w-9 rounded-xl skeleton"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    setInterval(() => {
+      const clockEl = document.getElementById('live-clock');
+      if (clockEl) {
+        clockEl.innerText = new Date().toTimeString().split(' ')[0];
+      }
+    }, 1000);
+
+    async function loadAllData() {
+      renderSkeletons();
+      try {
+        const res = await apiGet({ action: 'getInitialData' });
+        if (res.success) {
+          inventory = res.inventory || [];
+          inventoryWT = res.walkieTalkie || [];
+          document.getElementById('total-gear-badge').innerText = inventory.length + inventoryWT.length;
+          renderMenu();
+          renderGrid(inventory, 'All Equipment', 'ALL EQUIPMENT');
+        } else {
+          showToast("โหลดข้อมูลไม่สำเร็จ: " + res.error, "error");
+        }
+      } catch (err) {
+        showToast("ตรวจสอบการตั้งค่า API_URL หรือสิทธิ์การเข้าถึงชีต", "error");
+      }
+    }
+
+    window.onload = () => {
+      loadAllData();
+      document.getElementById('in-doc-date').valueAsDate = new Date();
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          pos => {
+            currentCoords = `${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)}`;
+            document.getElementById('att-location').innerHTML = `<i class="fas fa-location-dot text-emerald-400 mr-1.5"></i> GPS LOCKED: ${currentCoords}`;
+          },
+          () => {
+            document.getElementById('att-location').innerHTML = `<i class="fas fa-triangle-exclamation text-amber-400 mr-1.5"></i> GPS Signal Unavailable`;
+          }
+        );
+      }
+    };
+
+    function showSuccess(msg = "บันทึกข้อมูลและอัปเดตระบบเรียบร้อยแล้ว") {
+      document.getElementById('success-msg').innerText = msg;
+      document.getElementById('success-modal').style.display = 'flex';
+    }
+    function closeSuccess() { document.getElementById('success-modal').style.display = 'none'; }
+
+    function renderMenu() {
+      const structure = [
+        { main: "Sound system", icon: "fa-volume-high", subs: ["Speaker", "Control", "Miccrophone", "Band"] },
+        { main: "Lighting system", icon: "fa-lightbulb", subs: ["Control", "Light"] },
+        { main: "Image system", icon: "fa-tv", subs: ["Control", "Monitor"] },
+        { main: "Structure", icon: "fa-cubes", subs: ["Truss", "Pipe", "Leg-Arm", "Scaffolding", "Other"] },
+        { main: "Quikstage", icon: "fa-layer-group", subs: ["Board", "Leg"] },
+        { main: "Power", icon: "fa-bolt", subs: ["Main", "Cable"] }
+      ];
+
+      let menuHtml = structure.map(m => `
+        <div>
+          <button onclick="toggleAccordion(this)" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-slate-800/60 text-slate-300 hover:text-white group transition-all">
+            <div class="flex items-center gap-3">
+              <i class="fas ${m.icon} w-4 text-center text-xs text-slate-500 group-hover:text-sky-400 transition-colors"></i>
+              <span class="text-xs font-bold uppercase tracking-wider">${m.main}</span>
+            </div>
+            <i class="fas fa-chevron-down text-[10px] text-slate-500 transition-transform duration-300"></i>
+          </button>
+          <div class="accordion-content">
+            <div class="accordion-inner pl-7 pr-1 pt-1 space-y-1">
+              ${m.subs.map(s => `
+                <button onclick="showCategory('${m.main.toUpperCase()}','${s.toUpperCase()}'); if(window.innerWidth < 1024) toggleSidebar();"
+                  class="w-full text-left px-3 py-2 text-xs font-medium text-slate-400 hover:text-sky-400 hover:bg-sky-500/10 rounded-lg transition-all flex items-center justify-between">
+                  <span>${s}</span>
+                  <span class="w-1 h-1 rounded-full bg-slate-700"></span>
+                </button>`).join('')}
+            </div>
+          </div>
+        </div>`).join('');
+
+      menuHtml += `
+        <div class="pt-1">
+          <button onclick="showWTGrid(); if(window.innerWidth < 1024) toggleSidebar();" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-slate-800/60 text-slate-300 hover:text-white group transition-all">
+            <div class="flex items-center gap-3">
+              <i class="fas fa-walkie-talkie w-4 text-center text-xs text-slate-500 group-hover:text-amber-400 transition-colors"></i>
+              <span class="text-xs font-bold uppercase tracking-wider">Walkie-Talkie</span>
+            </div>
+            <span class="font-mono-tech text-[10px] text-amber-400/80 bg-amber-500/10 px-1.5 py-0.5 rounded">RF</span>
+          </button>
+        </div>`;
+
+      document.getElementById('menu-container').innerHTML = menuHtml;
+    }
+
+    function toggleAccordion(btn) {
+      const content = btn.nextElementSibling;
+      const isOpen = content.classList.contains('active');
+      document.querySelectorAll('.accordion-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.fa-chevron-down').forEach(el => el.classList.remove('rotate-180'));
+      if (!isOpen) {
+        content.classList.add('active');
+        btn.querySelector('.fa-chevron-down').classList.add('rotate-180');
+      }
+    }
+
+    function renderGrid(data, title = null, breadcrumb = null) {
+      if (title) document.getElementById('view-title').innerText = title;
+      if (breadcrumb) document.getElementById('breadcrumb-sub').innerText = breadcrumb;
+      document.getElementById('item-counter').innerText = `${data.length} ITEMS`;
+
+      if (data.length === 0) {
+        document.getElementById('product-grid').innerHTML = `
+          <div class="col-span-full py-20 text-center bg-[#0e1422] rounded-3xl border border-dashed border-slate-800">
+            <i class="fas fa-box-open text-3xl text-slate-600 mb-3"></i>
+            <p class="text-slate-400 font-medium text-sm">ไม่พบรายการอุปกรณ์ในหมวดหมู่นี้</p>
+          </div>`;
+        return;
+      }
+
+      document.getElementById('product-grid').innerHTML = data.map((p, idx) => {
+        const stockNum = Number(p.stock) || 0;
+        const statusColor = stockNum > 5 ? 'bg-emerald-400' : (stockNum > 0 ? 'bg-amber-400' : 'bg-rose-500');
+        const delay = Math.min(idx * 25, 350);
+
+        return `
+        <div class="product-card" style="animation-delay: ${delay}ms">
+          <div class="product-img-box">
+            <img src="${p.image}" loading="lazy" onerror="this.src='https://pic.in.th/image/f6a8b139b4b0c.6V8rNf'">
+            <span class="absolute top-2.5 left-2.5 font-mono-tech text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-950/80 border border-slate-800 text-sky-400 backdrop-blur-sm">
+              ${p.subCategory || 'GEAR'}
+            </span>
+          </div>
+
+          <h3 class="font-bold text-sm text-slate-100 leading-snug line-clamp-1 mb-1" title="${p.name}">${p.name}</h3>
+          <p class="text-xs text-slate-400 leading-relaxed line-clamp-2 h-8 mb-3">${p.detail || 'Professional production equipment'}</p>
+
+          <div class="flex justify-between items-center pt-2.5 border-t border-slate-800/80 mt-auto">
+            <div class="flex items-center gap-2 bg-[#090d16] px-2.5 py-1 rounded-lg border border-slate-800">
+              <span class="w-1.5 h-1.5 rounded-full ${statusColor}"></span>
+              <span class="font-mono-tech text-[11px] font-bold text-slate-300">${stockNum}</span>
+            </div>
+            <button onclick="addToCart(this, '${p.id}')" class="btn-add w-9 h-9 rounded-xl flex items-center justify-center">
+              <i class="fas fa-plus plus-icon text-xs"></i>
+              <div class="check-anim"><i class="fas fa-check text-xs"></i></div>
+            </button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function addToCart(btn, id, customQty = null) {
+      const p = [...inventory, ...inventoryWT].find(x => x.id.toString() === id.toString() || x.name === id);
+      if (!p) return;
+      const item = cart.find(i => i.id === p.id);
+      if (item) {
+        item.qty = customQty ? (item.qty + customQty) : (item.qty + 1);
+      } else {
+        cart.push({ id: p.id, name: p.name, qty: customQty || 1, category: p.category.toUpperCase() });
+      }
+      if (btn) {
+        btn.classList.add('success');
+        setTimeout(() => btn.classList.remove('success'), 900);
+      }
+      updateUI(true);
+      if (!customQty) showToast(`เพิ่ม "${p.name}" ลงรายการแล้ว`);
+    }
+
+    function renderList(target) {
+      const list = document.getElementById(target);
+      if (cart.length === 0) {
+        list.innerHTML = `
+          <div class="py-16 text-center bg-[#090d16] rounded-2xl border border-dashed border-slate-800">
+            <i class="fas fa-layer-group text-2xl text-slate-600 mb-2"></i>
+            <p class="font-mono-tech text-xs text-slate-500 uppercase tracking-widest">NO EQUIPMENT SELECTED</p>
+          </div>`;
+        return;
+      }
+
+      list.innerHTML = cart.map((item, idx) => `
+        <div class="bg-[#090d16] border border-slate-800/90 rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-center gap-4 transition hover:border-slate-700">
+          <div class="flex-1 text-center sm:text-left">
+            <div class="font-bold text-sm md:text-base text-white">${item.name}</div>
+            <div class="font-mono-tech text-[10px] text-sky-400 uppercase tracking-wider mt-0.5">${item.category}</div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="flex items-center bg-[#111827] rounded-xl border border-slate-800 p-1">
+              <button onclick="changeQty(${idx}, -1)" class="w-9 h-9 rounded-lg hover:bg-slate-800 text-slate-300 font-bold text-base transition">-</button>
+              <span class="w-12 text-center font-mono-tech text-base font-bold text-white">${item.qty}</span>
+              <button onclick="changeQty(${idx}, 1)" class="w-9 h-9 rounded-lg hover:bg-slate-800 text-slate-300 font-bold text-base transition">+</button>
+            </div>
+            <button onclick="removeItem(${idx})" class="w-10 h-10 text-slate-500 hover:bg-rose-500/15 hover:text-rose-400 rounded-xl flex items-center justify-center transition">
+              <i class="fas fa-trash-can text-sm"></i>
+            </button>
+          </div>
+        </div>`).join('');
+    }
+
+    function calculateRentalDays() {
+      const d1Val = document.getElementById('in-install-date').value;
+      const d2Val = document.getElementById('in-event-date').value;
+      const badge = document.getElementById('calc-days-badge');
+      if (d1Val && d2Val) {
+        const d1 = new Date(d1Val);
+        const d2 = new Date(d2Val);
+        const days = Math.ceil(Math.abs(d2 - d1) / (1000 * 60 * 60 * 24)) + 1;
+        badge.innerText = `${days} ${days > 1 ? 'DAYS' : 'DAY'}`;
+      } else {
+        badge.innerText = '1 DAY';
+      }
+    }
+
+    function showView(viewId) {
+      document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+      document.getElementById(viewId).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateUI(animate = false) {
+      const total = cart.reduce((a, b) => a + b.qty, 0);
+      const desktopBadge = document.getElementById('cart-count');
+      const mobileBadge = document.getElementById('mobile-cart-count');
+      desktopBadge.innerText = total;
+      mobileBadge.innerText = total;
+      if (animate) {
+        desktopBadge.classList.remove('badge-pop');
+        void desktopBadge.offsetWidth;
+        desktopBadge.classList.add('badge-pop');
+      }
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar-main').classList.toggle('active');
+      document.querySelector('.sidebar-overlay').classList.toggle('active');
+    }
+
+    function showAllProducts() {
+      showView('product-view');
+      renderGrid([...inventory, ...inventoryWT], 'All Equipment', 'ALL EQUIPMENT');
+    }
+
+    function showCategory(m, s) {
+      showView('product-view');
+      const filtered = inventory.filter(p => p.category.toUpperCase() === m && p.subCategory.toUpperCase() === s);
+      renderGrid(filtered, s, `${m} / ${s}`);
+    }
+
+    function showWTGrid() {
+      showView('product-view');
+      renderGrid(inventoryWT, 'Walkie-Talkie & Comms', 'WALKIE-TALKIE');
+    }
+
+    function showAttendance() { showView('attendance-view'); }
+    function showCart() { showView('cart-view'); renderList('cart-list'); }
+    function showInventory() { showView('inventory-view'); renderList('inv-list'); }
+
+    function changeQty(idx, val) {
+      cart[idx].qty += val;
+      if (cart[idx].qty < 1) cart.splice(idx, 1);
+      updateUI();
+      renderList('cart-list');
+      renderList('inv-list');
+    }
+
+    function removeItem(idx) {
+      cart.splice(idx, 1);
+      updateUI();
+      renderList('cart-list');
+      renderList('inv-list');
+    }
+
+    function searchProducts() {
+      const term = document.getElementById('searchInput').value.toLowerCase().trim();
+      showView('product-view');
+      if (!term) {
+        renderGrid(inventory, 'All Equipment', 'ALL EQUIPMENT');
+        return;
+      }
+      const results = [...inventory, ...inventoryWT].filter(p =>
+        (p.name && p.name.toLowerCase().includes(term)) ||
+        (p.detail && p.detail.toLowerCase().includes(term)) ||
+        (p.subCategory && p.subCategory.toLowerCase().includes(term))
+      );
+      renderGrid(results, `Search: "${term}"`, 'SEARCH RESULTS');
+    }
+
+    async function handleOrderSubmission() {
+      if (cart.length === 0) return showToast("กรุณาเลือกอุปกรณ์ลงรายการก่อน", "error");
+      const operator = document.getElementById('in-operator-quote').value.trim();
+      if (!operator) return showToast("กรุณาระบุชื่อผู้ทำรายการ (Operator Name)", "error");
+
+      const data = {
+        companyTarget: document.querySelector('input[name="companyTarget"]:checked').value,
+        operator: operator,
+        quoteType: document.querySelector('input[name="quoteType"]:checked').value,
+        no: document.getElementById('in-no').value,
+        docDate: document.getElementById('in-doc-date').value,
+        clientName: document.getElementById('in-client').value,
+        company: document.getElementById('in-company').value,
+        taxId: document.getElementById('in-tax-id').value,
+        address: document.getElementById('in-address').value,
+        email: document.getElementById('in-email').value,
+        mobile: document.getElementById('in-phone').value,
+        installDate: document.getElementById('in-install-date').value,
+        eventDate: document.getElementById('in-event-date').value,
+        venue: document.getElementById('in-venue').value,
+        eventName: document.getElementById('in-event-name').value,
+        discount: parseFloat(document.getElementById('in-discount').value) || 0,
+        items: cart
+      };
+
+      document.getElementById('loading-text').innerText = "GENERATING QUOTATION PDF...";
+      document.getElementById('loading').style.display = 'flex';
+
+      try {
+        const res = await apiPost({ action: 'processOrder', data });
+        document.getElementById('loading').style.display = 'none';
+        if (res.success) {
+          window.open(res.pdfUrl, '_blank');
+          cart = [];
+          updateUI();
+          showAllProducts();
+          showSuccess("สร้างใบเสนอราคา PDF เรียบร้อยแล้ว");
+        } else {
+          showToast("Error: " + res.error, "error");
+        }
+      } catch (err) {
+        document.getElementById('loading').style.display = 'none';
+        showToast("ส่งข้อมูลไม่สำเร็จ: " + err.message, "error");
+      }
+    }
+
+    async function submitAttendance() {
+      const name = document.getElementById('att-name').value.trim();
+      const job = document.getElementById('att-job').value.trim();
+      if (!name || !job) return showToast("กรุณาระบุชื่อพนักงานและชื่องาน", "error");
+
+      document.getElementById('loading-text').innerText = "RECORDING ATTENDANCE...";
+      document.getElementById('loading').style.display = 'flex';
+
+      const sendData = async (b64 = null, m = null) => {
+        try {
+          const res = await apiPost({
+            action: 'saveAttendance',
+            data: {
+              name,
+              jobName: job,
+              type: document.getElementById('att-type').value,
+              coords: currentCoords,
+              photo: b64 ? { base64: b64, mimeType: m } : null
+            }
+          });
+          document.getElementById('loading').style.display = 'none';
+          if (res.success) {
+            showSuccess("บันทึกเวลาเข้า-ออกงานเรียบร้อยแล้ว");
+          } else {
+            showToast(res.error, "error");
+          }
+        } catch (err) {
+          document.getElementById('loading').style.display = 'none';
+          showToast("บันทึกเวลาไม่สำเร็จ: " + err.message, "error");
+        }
+      };
+
+      const file = document.getElementById('att-photo').files[0];
+      if (file) {
+        const r = new FileReader();
+        r.onload = e => sendData(e.target.result.split(',')[1], file.type);
+        r.readAsDataURL(file);
+      } else {
+        sendData();
+      }
+    }
+
+    async function submitInventory() {
+      const op = document.getElementById('inv-operator').value.trim();
+      const ev = document.getElementById('inv-event').value.trim();
+      if (!op || !ev || cart.length === 0) return showToast("กรุณากรอกข้อมูลผู้ทำรายการ ชื่องาน และเลือกอุปกรณ์", "error");
+
+      document.getElementById('loading-text').innerText = "UPDATING WAREHOUSE STOCK...";
+      document.getElementById('loading').style.display = 'flex';
+
+      try {
+        const res = await apiPost({
+          action: 'updateInventory',
+          data: {
+            operator: op,
+            event: ev,
+            type: document.getElementById('inv-type').value,
+            items: cart
+          }
+        });
+        document.getElementById('loading').style.display = 'none';
+        if (res.success) {
+          cart = [];
+          updateUI();
+          await loadAllData();
+          showAllProducts();
+          showSuccess("อัปเดตจำนวนสต็อกและบันทึกประวัติสำเร็จ");
+        } else {
+          showToast("Error: " + res.error, "error");
+        }
+      } catch (err) {
+        document.getElementById('loading').style.display = 'none';
+        showToast("อัปเดตสต็อกไม่สำเร็จ: " + err.message, "error");
+      }
+    }
+
+    async function openHistoryModal() {
+      document.getElementById('history-modal').style.display = 'flex';
+      const listEl = document.getElementById('history-event-list');
+      listEl.innerHTML = `<div class="py-8 text-center font-mono-tech text-xs text-slate-400">LOADING ARCHIVE...</div>`;
+
+      try {
+        const res = await apiGet({ action: 'getHistory' });
+        if (res.success && res.events.length > 0) {
+          listEl.innerHTML = res.events.map(ev => `
+            <button onclick="loadEventItems('${ev.replace(/'/g, "\\'")}')" class="w-full p-4 bg-[#090d16] hover:bg-sky-500/15 border border-slate-800 hover:border-sky-500/40 rounded-xl text-left font-semibold text-sm text-slate-200 hover:text-sky-400 transition-all flex items-center justify-between group">
+              <span>${ev}</span>
+              <i class="fas fa-arrow-right text-xs text-slate-600 group-hover:text-sky-400 transition-transform group-hover:translate-x-1"></i>
+            </button>
+          `).join('');
+        } else {
+          listEl.innerHTML = `<div class="py-8 text-center text-xs text-slate-500">ไม่พบประวัติงานเก่า</div>`;
+        }
+      } catch (err) {
+        listEl.innerHTML = `<div class="py-8 text-center text-xs text-rose-400">ดึงประวัติไม่สำเร็จ</div>`;
+      }
+    }
+
+    async function loadEventItems(eventName) {
+      document.getElementById('loading-text').innerText = "IMPORTING EVENT GEAR...";
+      document.getElementById('loading').style.display = 'flex';
+      try {
+        const res = await apiGet({ action: 'getEventItems', event: eventName });
+        document.getElementById('loading').style.display = 'none';
+        if (res.success) {
+          res.items.forEach(item => addToCart(null, item.name, item.qty));
+          closeHistoryModal();
+          showCart();
+          showToast(`ดึงรายการจากงาน "${eventName}" สำเร็จ`);
+        }
+      } catch (err) {
+        document.getElementById('loading').style.display = 'none';
+        showToast("ดึงรายการไม่สำเร็จ", "error");
+      }
+    }
+
+    function closeHistoryModal() { document.getElementById('history-modal').style.display = 'none'; }
+
+    function previewPhoto(input) {
+      const preview = document.getElementById('photo-preview');
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          preview.src = e.target.result;
+          preview.classList.remove('hidden');
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+  </script>
+</body>
+</html>
